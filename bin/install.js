@@ -24,6 +24,7 @@ const hasOpencode = args.includes('--opencode');
 const hasClaude = args.includes('--claude');
 const hasGemini = args.includes('--gemini');
 const hasCodex = args.includes('--codex');
+const hasCline = args.includes('--cline');
 const hasBoth = args.includes('--both'); // Legacy flag, keeps working
 const hasAll = args.includes('--all');
 const hasUninstall = args.includes('--uninstall') || args.includes('-u');
@@ -31,7 +32,7 @@ const hasUninstall = args.includes('--uninstall') || args.includes('-u');
 // Runtime selection - can be set by flags or interactive prompt
 let selectedRuntimes = [];
 if (hasAll) {
-  selectedRuntimes = ['claude', 'opencode', 'gemini', 'codex'];
+  selectedRuntimes = ['claude', 'opencode', 'gemini', 'codex', 'cline'];
 } else if (hasBoth) {
   selectedRuntimes = ['claude', 'opencode'];
 } else {
@@ -39,6 +40,7 @@ if (hasAll) {
   if (hasClaude) selectedRuntimes.push('claude');
   if (hasGemini) selectedRuntimes.push('gemini');
   if (hasCodex) selectedRuntimes.push('codex');
+  if (hasCline) selectedRuntimes.push('cline');
 }
 
 // Helper to get directory name for a runtime (used for local/project installs)
@@ -46,6 +48,7 @@ function getDirName(runtime) {
   if (runtime === 'opencode') return '.opencode';
   if (runtime === 'gemini') return '.gemini';
   if (runtime === 'codex') return '.codex';
+  if (runtime === 'cline') return '.clinerules';
   return '.claude';
 }
 
@@ -131,7 +134,15 @@ function getGlobalDir(runtime, explicitDir = null) {
     }
     return path.join(os.homedir(), '.codex');
   }
-  
+
+  if (runtime === 'cline') {
+    // Cline: --config-dir > ~/Documents/Cline (global workflows parent)
+    if (explicitDir) {
+      return expandTilde(explicitDir);
+    }
+    return path.join(os.homedir(), 'Documents', 'Cline');
+  }
+
   // Claude Code: --config-dir > CLAUDE_CONFIG_DIR > ~/.claude
   if (explicitDir) {
     return expandTilde(explicitDir);
@@ -152,7 +163,7 @@ const banner = '\n' +
   '\n' +
   '  Get Shit Done ' + dim + 'v' + pkg.version + reset + '\n' +
   '  A meta-prompting, context engineering and spec-driven\n' +
-  '  development system for Claude Code, OpenCode, Gemini, and Codex by TÂCHES.\n';
+  '  development system for Claude Code, OpenCode, Gemini, Codex, and Cline by TÂCHES.\n';
 
 // Parse --config-dir argument
 function parseConfigDirArg() {
@@ -186,7 +197,7 @@ console.log(banner);
 
 // Show help if requested
 if (hasHelp) {
-  console.log(`  ${yellow}Usage:${reset} npx get-shit-done-cc [options]\n\n  ${yellow}Options:${reset}\n    ${cyan}-g, --global${reset}              Install globally (to config directory)\n    ${cyan}-l, --local${reset}               Install locally (to current directory)\n    ${cyan}--claude${reset}                  Install for Claude Code only\n    ${cyan}--opencode${reset}                Install for OpenCode only\n    ${cyan}--gemini${reset}                  Install for Gemini only\n    ${cyan}--codex${reset}                   Install for Codex only\n    ${cyan}--all${reset}                     Install for all runtimes\n    ${cyan}-u, --uninstall${reset}           Uninstall GSD (remove all GSD files)\n    ${cyan}-c, --config-dir <path>${reset}   Specify custom config directory\n    ${cyan}-h, --help${reset}                Show this help message\n    ${cyan}--force-statusline${reset}        Replace existing statusline config\n\n  ${yellow}Examples:${reset}\n    ${dim}# Interactive install (prompts for runtime and location)${reset}\n    npx get-shit-done-cc\n\n    ${dim}# Install for Claude Code globally${reset}\n    npx get-shit-done-cc --claude --global\n\n    ${dim}# Install for Gemini globally${reset}\n    npx get-shit-done-cc --gemini --global\n\n    ${dim}# Install for Codex globally${reset}\n    npx get-shit-done-cc --codex --global\n\n    ${dim}# Install for all runtimes globally${reset}\n    npx get-shit-done-cc --all --global\n\n    ${dim}# Install to custom config directory${reset}\n    npx get-shit-done-cc --codex --global --config-dir ~/.codex-work\n\n    ${dim}# Install to current project only${reset}\n    npx get-shit-done-cc --claude --local\n\n    ${dim}# Uninstall GSD from Codex globally${reset}\n    npx get-shit-done-cc --codex --global --uninstall\n\n  ${yellow}Notes:${reset}\n    The --config-dir option is useful when you have multiple configurations.\n    It takes priority over CLAUDE_CONFIG_DIR / GEMINI_CONFIG_DIR / CODEX_HOME environment variables.\n`);
+  console.log(`  ${yellow}Usage:${reset} npx get-shit-done-cc [options]\n\n  ${yellow}Options:${reset}\n    ${cyan}-g, --global${reset}              Install globally (to config directory)\n    ${cyan}-l, --local${reset}               Install locally (to current directory)\n    ${cyan}--claude${reset}                  Install for Claude Code only\n    ${cyan}--opencode${reset}                Install for OpenCode only\n    ${cyan}--gemini${reset}                  Install for Gemini only\n    ${cyan}--codex${reset}                   Install for Codex only\n    ${cyan}--cline${reset}                   Install for Cline only\n    ${cyan}--all${reset}                     Install for all runtimes\n    ${cyan}-u, --uninstall${reset}           Uninstall GSD (remove all GSD files)\n    ${cyan}-c, --config-dir <path>${reset}   Specify custom config directory\n    ${cyan}-h, --help${reset}                Show this help message\n    ${cyan}--force-statusline${reset}        Replace existing statusline config\n\n  ${yellow}Examples:${reset}\n    ${dim}# Interactive install (prompts for runtime and location)${reset}\n    npx get-shit-done-cc\n\n    ${dim}# Install for Claude Code globally${reset}\n    npx get-shit-done-cc --claude --global\n\n    ${dim}# Install for Gemini globally${reset}\n    npx get-shit-done-cc --gemini --global\n\n    ${dim}# Install for Codex globally${reset}\n    npx get-shit-done-cc --codex --global\n\n    ${dim}# Install for Cline globally${reset}\n    npx get-shit-done-cc --cline --global\n\n    ${dim}# Install for all runtimes globally${reset}\n    npx get-shit-done-cc --all --global\n\n    ${dim}# Install to custom config directory${reset}\n    npx get-shit-done-cc --codex --global --config-dir ~/.codex-work\n\n    ${dim}# Install to current project only${reset}\n    npx get-shit-done-cc --claude --local\n\n    ${dim}# Uninstall GSD from Codex globally${reset}\n    npx get-shit-done-cc --codex --global --uninstall\n\n    ${dim}# Uninstall GSD from Cline globally${reset}\n    npx get-shit-done-cc --cline --global --uninstall\n\n  ${yellow}Notes:${reset}\n    The --config-dir option is useful when you have multiple configurations.\n    It takes priority over CLAUDE_CONFIG_DIR / GEMINI_CONFIG_DIR / CODEX_HOME environment variables.\n`);
   process.exit(0);
 }
 
@@ -670,6 +681,111 @@ function convertClaudeToOpencodeFrontmatter(content) {
 }
 
 /**
+ * Convert Claude Code markdown command to Cline workflow format
+ * Cline workflows live in ~/Documents/Cline/Workflows/ (global) or .clinerules/workflows/ (local)
+ * - Strips Claude-specific frontmatter fields (allowed-tools, name, color)
+ * - Converts /gsd: prefix to /gsd- (flat workflow naming)
+ * - Replaces ~/.claude references with ~/Documents/Cline
+ * - Transforms <execution_context> @file refs to lazy read_file instructions
+ *   (prevents Cline from eagerly loading all files at once → context overflow)
+ * - Strips @ from @./path in body text to prevent accidental eager loading
+ * @param {string} content - Markdown file content with YAML frontmatter
+ * @returns {string} - Cline-compatible markdown content
+ */
+function convertClaudeToClineFrontmatter(content) {
+  // Replace /gsd:command with /gsd-command (flat workflow structure)
+  let convertedContent = content.replace(/\/gsd:/g, '/gsd-');
+  // Replace ~/.claude with ~/Documents/Cline (Cline's config location)
+  convertedContent = convertedContent.replace(/~\/\.claude\b/g, '~/Documents/Cline');
+  // Replace general-purpose subagent type with a generic hint
+  convertedContent = convertedContent.replace(/subagent_type="general-purpose"/g, 'subagent_type="general"');
+
+  // Transform <execution_context> blocks:
+  // Cline treats @file references as eager file loads — replace with on-demand instructions.
+  // This is the main cause of "context length exceeded" errors when using GSD in Cline.
+  convertedContent = convertedContent.replace(
+    /<execution_context>([\s\S]*?)<\/execution_context>/g,
+    (match, inner) => {
+      const files = [];
+      inner.replace(/@(\S+)/g, (_, fp) => files.push(fp));
+      if (files.length === 0) return match;
+      const fileList = files.map((fp, i) => {
+        if (i === 0) return `- ${fp} — **read this first** with the read_file tool (contains the main workflow)`;
+        return `- ${fp} — load on-demand with read_file when needed`;
+      }).join('\n');
+      return `<execution_context>\n` +
+        `IMPORTANT: Do NOT load all files upfront — this causes context overflow.\n` +
+        `Use the read_file tool to load each file on-demand as you need it:\n` +
+        `${fileList}\n` +
+        `</execution_context>`;
+    }
+  );
+
+  // Strip @ from file references in <process> blocks.
+  // Matches @./path, @.gsd/, @.clinerules/ etc. — plain paths won't trigger eager loading.
+  convertedContent = convertedContent.replace(
+    /(<process>[\s\S]*?<\/process>)/g,
+    (block) => block.replace(/@(\.[\w/\\][^\s,)<>]*\.md)/g, '$1')
+  );
+
+  if (!convertedContent.startsWith('---')) {
+    return convertedContent;
+  }
+
+  const endIndex = convertedContent.indexOf('---', 3);
+  if (endIndex === -1) return convertedContent;
+
+  const frontmatter = convertedContent.substring(3, endIndex).trim();
+  const body = convertedContent.substring(endIndex + 3);
+
+  const lines = frontmatter.split('\n');
+  const newLines = [];
+  let inAllowedTools = false;
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+
+    // Remove allowed-tools (Claude Code specific)
+    if (trimmed.startsWith('allowed-tools:')) {
+      inAllowedTools = true;
+      continue;
+    }
+
+    // Remove name: field (workflow name comes from filename in Cline)
+    if (trimmed.startsWith('name:')) continue;
+
+    // Remove color: field (not supported by Cline)
+    if (trimmed.startsWith('color:')) continue;
+
+    // Skip allowed-tools array items
+    if (inAllowedTools) {
+      if (trimmed.startsWith('- ')) continue;
+      else if (trimmed && !trimmed.startsWith('-')) inAllowedTools = false;
+    }
+
+    if (!inAllowedTools) {
+      newLines.push(line);
+    }
+  }
+
+  // Inject Cline compatibility note into the body
+  const clineAdapterNote = `\n<cline_adapter>\n` +
+    `Cline execution notes:\n` +
+    `- Load files with read_file on-demand, NOT all at once (prevents context overflow)\n` +
+    `- For parallel research steps, use Cline subagents (Settings → Features → Agent → Subagents):\n` +
+    `  Ask: "Use subagents to investigate [topic A], [topic B], and [topic C] in parallel"\n` +
+    `- Subagents are read-only; only the main agent writes files\n` +
+    `- Next GSD commands use /gsd-command-name format (e.g. /gsd-plan-phase 1)\n` +
+    `</cline_adapter>\n`;
+
+  const newFrontmatter = newLines.join('\n').trim();
+  if (!newFrontmatter) {
+    return clineAdapterNote + body.trimStart();
+  }
+  return `---\n${newFrontmatter}\n---${clineAdapterNote}${body}`;
+}
+
+/**
  * Convert Claude Code markdown command to Gemini TOML format
  * @param {string} content - Markdown file content with YAML frontmatter
  * @returns {string} - TOML content
@@ -721,6 +837,526 @@ function convertClaudeToGeminiToml(content) {
  * @param {string} pathPrefix - Path prefix for file references
  * @param {string} runtime - Target runtime ('claude' or 'opencode')
  */
+/**
+ * Return a fully self-contained Cline-native command file for commands that
+ * cannot be reliably translated from Claude Code (e.g. those using Task() agents).
+ * Returns null for commands that work fine with standard transformation.
+ * @param {string} commandName - e.g. 'gsd-map-codebase'
+ * @param {string} pathPrefix - e.g. '.gsd/' or '~/Documents/Cline/'
+ */
+function getClineCommandOverride(commandName, pathPrefix) {
+  if (commandName === 'gsd-map-codebase') {
+    const tools = `${pathPrefix}get-shit-done/bin/gsd-tools.cjs`;
+    return `---
+description: Analyze existing codebase and write structured reference docs to .planning/codebase/
+argument-hint: "[optional: specific area, e.g. 'api' or 'auth']"
+---
+<cline_adapter>
+Cline execution notes:
+- You are the main agent. Do NOT try to spawn sub-agents or run bash commands to invoke agents.
+- Use read_file, list_files, execute_command, and write_file directly.
+- Next GSD commands use /gsd-command-name format (e.g. /gsd-new-project)
+</cline_adapter>
+
+<objective>
+Analyze the existing codebase and write 7 structured reference documents to .planning/codebase/.
+These docs are used by GSD for planning and execution. You write all documents yourself — no agents needed.
+
+Output files:
+- .planning/codebase/STACK.md
+- .planning/codebase/INTEGRATIONS.md
+- .planning/codebase/ARCHITECTURE.md
+- .planning/codebase/STRUCTURE.md
+- .planning/codebase/CONVENTIONS.md
+- .planning/codebase/TESTING.md
+- .planning/codebase/CONCERNS.md
+</objective>
+
+<process>
+
+**Step 1 — Initialize**
+
+\`\`\`bash
+node ${tools} init map-codebase
+\`\`\`
+
+Extract from JSON output: \`commit_docs\`, \`codebase_dir_exists\`, \`existing_maps\`.
+
+**Step 2 — Check existing maps**
+
+If \`codebase_dir_exists\` is true, run:
+\`\`\`bash
+ls -la .planning/codebase/
+\`\`\`
+
+Ask user:
+- **Refresh** — Delete existing and remap
+- **Skip** — Use existing as-is (exit workflow)
+
+If "Refresh": \`rm -rf .planning/codebase/\`
+If "Skip": Exit.
+
+**Step 3 — Create directory**
+
+\`\`\`bash
+mkdir -p .planning/codebase
+\`\`\`
+
+**Step 4 — Analyze and write all 7 documents**
+
+Do each round in order. Read the relevant files first, then write the document.
+
+---
+
+**Round 1: Tech stack**
+
+Read: package.json, requirements.txt, go.mod, Cargo.toml, pom.xml, build.gradle (whichever exist).
+Also read the main entry point file.
+
+Write \`.planning/codebase/STACK.md\` with:
+- Primary language(s) and runtime version
+- Frameworks (web, ORM, testing, etc.) with versions
+- Build / bundling tools
+- Package manager
+- Key dev dependencies
+- How environment config is handled (.env, config files, etc.)
+
+Write \`.planning/codebase/INTEGRATIONS.md\` with:
+- External HTTP APIs called (and their purpose)
+- Databases / data stores (with driver/ORM used)
+- Authentication providers (OAuth, JWT, sessions, etc.)
+- Background jobs, queues, or message brokers
+- File storage, CDN, email, or other cloud services
+
+---
+
+**Round 2: Architecture and structure**
+
+Run \`ls -la\` on the root and main source directories.
+Read routing files, main module files, and service/controller/handler files.
+
+Write \`.planning/codebase/ARCHITECTURE.md\` with:
+- Architectural pattern (MVC, layered, hexagonal, monorepo, etc.)
+- Main layers and their responsibilities
+- Request/response data flow (step by step)
+- Key abstractions (interfaces, base classes, middleware)
+- Entry points (main.ts, index.js, app.py, etc.)
+
+Write \`.planning/codebase/STRUCTURE.md\` with:
+- Full top-level directory layout with purpose of each dir
+- Where features / domains / modules live
+- File and directory naming conventions
+- Where tests, scripts, configs, and static assets live
+- Any monorepo packages or workspaces
+
+---
+
+**Round 3: Code quality**
+
+Read 3-5 representative source files across different layers.
+Read test files and linting/formatting config (.eslintrc, .prettierrc, pyproject.toml, etc.).
+
+Write \`.planning/codebase/CONVENTIONS.md\` with:
+- Indentation and formatting style
+- Naming conventions (files, variables, functions, classes)
+- Import/module organization patterns
+- Common abstractions and patterns used throughout
+- Error handling approach (try/catch, Result types, etc.)
+- Comment and documentation style
+
+Write \`.planning/codebase/TESTING.md\` with:
+- Test framework(s) in use
+- Test file naming and location conventions
+- Unit vs. integration vs. e2e test split
+- Mocking strategy (manual mocks, jest.mock, etc.)
+- Test helpers and fixtures
+- How to run tests locally
+
+---
+
+**Round 4: Concerns**
+
+Review README, CHANGELOG (if present), and the documents you just wrote.
+Look for: TODO/FIXME comments, deprecated code, missing tests, security risks, performance issues.
+
+Write \`.planning/codebase/CONCERNS.md\` with:
+- Known technical debt (with file paths where possible)
+- Missing test coverage areas
+- Security risks or exposed credentials
+- Performance bottlenecks or N+1 query risks
+- Undocumented or fragile areas
+- Outdated dependencies or deprecated patterns
+
+---
+
+**Step 5 — Verify**
+
+\`\`\`bash
+ls -la .planning/codebase/
+\`\`\`
+
+All 7 files should exist. If any are missing, write them now.
+
+**Step 6 — Commit** (only if \`commit_docs\` is true)
+
+\`\`\`bash
+node ${tools} commit "docs: map existing codebase" --files .planning/codebase/STACK.md .planning/codebase/INTEGRATIONS.md .planning/codebase/ARCHITECTURE.md .planning/codebase/STRUCTURE.md .planning/codebase/CONVENTIONS.md .planning/codebase/TESTING.md .planning/codebase/CONCERNS.md
+\`\`\`
+
+**Step 7 — Complete**
+
+Show a summary:
+\`\`\`
+Codebase mapping complete.
+
+Created .planning/codebase/:
+  STACK.md          — Technologies and dependencies
+  INTEGRATIONS.md   — External services and APIs
+  ARCHITECTURE.md   — System design and patterns
+  STRUCTURE.md      — Directory layout and organization
+  CONVENTIONS.md    — Code style and patterns
+  TESTING.md        — Test structure and practices
+  CONCERNS.md       — Technical debt and issues
+
+Next step: run /gsd-new-project
+\`\`\`
+
+</process>
+`;
+  }
+
+  if (commandName === 'gsd-debug') {
+    const tools = `${pathPrefix}get-shit-done/bin/gsd-tools.cjs`;
+    return `---
+description: Debug issues using systematic investigation (Cline-native)
+argument-hint: "[issue description]"
+---
+<cline_adapter>
+Cline execution notes:
+- You are the debugger. Do NOT spawn sub-agents or use Task().
+- Investigate directly: use read_file, execute_command (bash), write_file.
+- Next GSD commands use /gsd-command-name format (e.g. /gsd-plan-phase)
+</cline_adapter>
+
+<objective>
+Debug the issue described in $ARGUMENTS using systematic investigation.
+Creates .planning/debug/{slug}.md with findings. Applies fix when root cause found.
+</objective>
+
+<process>
+
+**Step 1 — Initialize**
+
+\`\`\`bash
+INIT=$(node ${tools} state load)
+\`\`\`
+
+Extract \`commit_docs\` from JSON.
+
+Check for active debug sessions:
+\`\`\`bash
+ls .planning/debug/*.md 2>/dev/null | grep -v resolved | head -5
+\`\`\`
+
+If active sessions exist AND $ARGUMENTS is empty: read each file's frontmatter (status, issue) and list them. Ask user which to resume or if starting new.
+
+**Step 2 — Gather Symptoms**
+
+Parse $ARGUMENTS for issue description. If empty, use AskUserQuestion:
+1. header: "Expected" — question: "What should happen?"
+2. header: "Actual" — question: "What happens instead?"
+3. header: "Errors" — question: "Any error messages?" (leave blank if none)
+4. header: "Reproduce" — question: "How do you trigger it?"
+
+**Step 3 — Create Debug Session File**
+
+\`\`\`bash
+mkdir -p .planning/debug
+\`\`\`
+
+Generate slug from issue description (lowercase, hyphens, max 40 chars).
+
+Write \`.planning/debug/{slug}.md\`:
+\`\`\`markdown
+---
+status: investigating
+issue: {slug}
+started: {date}
+updated: {date}
+---
+
+## Issue
+
+**Expected:** {expected}
+**Actual:** {actual}
+**Errors:** {errors}
+**Reproduce:** {reproduction}
+
+## Investigation
+
+<!-- Findings added below as you investigate -->
+
+## Root Cause
+
+<!-- Filled when found -->
+
+## Fix
+
+<!-- Filled when applied -->
+\`\`\`
+
+**Step 4 — Investigate Inline**
+
+You are the debugger. Investigate systematically:
+
+1. **Read**: Read the source files most likely related to the issue (use read_file).
+2. **Trace**: Trace the code path for the failing behavior.
+3. **Check recent changes**: Run \`git log --oneline -15\` and \`git diff HEAD~5..HEAD\` for relevant changes.
+4. **Reproduce**: Try to trigger the issue with execute_command.
+5. **Hypothesize**: Form a hypothesis about the root cause.
+6. **Test hypothesis**: Check the code or run commands that would confirm/deny it.
+7. **Iterate**: If wrong, revise and test again.
+
+Document findings in the debug file as you go. When root cause is clear, proceed to Step 5.
+
+**Step 5 — Document Root Cause**
+
+Update .planning/debug/{slug}.md:
+\`\`\`markdown
+## Root Cause
+
+{clear explanation — specific file:line references where the bug is}
+
+## Evidence
+- {file:line} — {what is wrong}
+- {command output} — {what confirms the cause}
+\`\`\`
+
+Present to user:
+\`\`\`
+Root cause found: {slug}
+
+{root cause in 1-2 sentences}
+
+Options:
+- Fix now — Apply the fix directly
+- Plan fix — Note for /gsd-plan-phase --gaps
+- Done — You will fix it manually
+\`\`\`
+
+Use AskUserQuestion:
+- header: "Fix"
+- question: "How do you want to proceed?"
+- options: "Fix now" / "Plan fix" / "Done"
+
+**Step 6 — Apply Fix (if "Fix now")**
+
+Apply the fix to the relevant files.
+
+Commit:
+\`\`\`bash
+node ${tools} commit "fix: {brief description}" --files {fixed_files}
+\`\`\`
+
+**Step 7 — Archive Session**
+
+Update debug file — set \`status: resolved\` and document the fix:
+\`\`\`markdown
+## Fix
+
+{What was changed and why it works}
+\`\`\`
+
+Move to resolved:
+\`\`\`bash
+mkdir -p .planning/debug/resolved
+mv .planning/debug/{slug}.md .planning/debug/resolved/{slug}.md
+\`\`\`
+
+**Step 8 — Complete**
+
+Display:
+\`\`\`
+Debug complete: {slug}
+
+Root Cause: {brief root cause}
+Status: {Fixed | Documented for planning | Manual}
+Session: .planning/debug/{resolved_or_active}/{slug}.md
+\`\`\`
+
+</process>
+`;
+  }
+
+  if (commandName === 'gsd-research-phase') {
+    const tools = `${pathPrefix}get-shit-done/bin/gsd-tools.cjs`;
+    return `---
+description: Research how to implement a phase — standalone (usually use /gsd-plan-phase instead)
+argument-hint: "[phase]"
+---
+<cline_adapter>
+Cline execution notes:
+- You are the researcher. Do NOT spawn sub-agents or use Task().
+- Use read_file, execute_command (bash), write_file directly.
+- Use WebSearch if available for up-to-date ecosystem research.
+- Next GSD commands use /gsd-command-name format (e.g. /gsd-plan-phase)
+</cline_adapter>
+
+<objective>
+Research implementation approach for phase $ARGUMENTS.
+Writes RESEARCH.md to the phase directory for use by /gsd-plan-phase.
+Note: /gsd-plan-phase integrates research automatically — use this command when
+you want to research without planning, or to re-research after planning.
+</objective>
+
+<process>
+
+**Step 1 — Initialize**
+
+\`\`\`bash
+INIT=$(node ${tools} init phase-op "$ARGUMENTS")
+\`\`\`
+
+Parse JSON: \`phase_dir\`, \`phase_number\`, \`phase_name\`, \`phase_found\`, \`padded_phase\`, \`phase_slug\`, \`commit_docs\`, \`state_path\`, \`requirements_path\`, \`context_path\`.
+
+If \`phase_found\` is false: Error and exit.
+
+**Step 2 — Validate Phase**
+
+\`\`\`bash
+PHASE_INFO=$(node ${tools} roadmap get-phase "$ARGUMENTS")
+\`\`\`
+
+If \`found\` is false: Error — phase not in roadmap.
+If found: extract \`phase_number\`, \`phase_name\`, \`goal\`.
+
+**Step 3 — Check Existing Research**
+
+Check for existing RESEARCH.md using \`phase_dir\` from init:
+\`\`\`bash
+ls "$phase_dir"/*-RESEARCH.md 2>/dev/null
+\`\`\`
+
+If exists: Use AskUserQuestion:
+- header: "Research"
+- question: "Research already exists for Phase {phase_number}. What would you like to do?"
+- options: "Update — Re-research and overwrite" | "View — Show existing research" | "Skip — Use existing as-is"
+
+If "View": read_file the existing RESEARCH.md and display it, then offer "Update / Skip".
+If "Skip": exit.
+If "Update" or no existing: continue.
+
+**Step 4 — Research Phase Inline**
+
+Display banner:
+\`\`\`
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ GSD ► RESEARCHING PHASE {phase_number}: {phase_name}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\`\`\`
+
+You are the researcher. Read these files first:
+- {context_path} — Phase context from discuss-phase (if exists, read_file)
+- {requirements_path} — Project requirements (read_file)
+- {state_path} — Project state and decisions (read_file)
+- ./CLAUDE.md — Project guidelines (if exists, read_file)
+
+Answer: "What do I NOT know that I don't know about implementing Phase {phase_number}: {phase_name}?"
+
+Research systematically (use WebSearch if available for current library versions):
+
+1. **Standard Stack** — What are the standard libraries/frameworks for this type of work in 2025? Be prescriptive: "Use X vY" not "Consider X or Y".
+2. **Architecture Patterns** — How is this type of system typically structured?
+3. **Don't Hand-Roll** — What should NOT be built from scratch? What established solutions exist?
+4. **Common Pitfalls** — What do developers typically get wrong? What to avoid?
+5. **Code Examples** — What do typical implementations look like? Key patterns?
+
+Verify critical claims (especially library versions) with official docs where possible.
+
+**Step 5 — Write RESEARCH.md**
+
+Create phase directory if needed:
+\`\`\`bash
+mkdir -p "$phase_dir"
+\`\`\`
+
+Write \`{phase_dir}/{padded_phase}-RESEARCH.md\`:
+\`\`\`markdown
+# Phase {phase_number}: {phase_name} — Research
+
+**Date:** {date}
+**Mode:** ecosystem
+
+## Standard Stack
+
+{Libraries and frameworks — with versions. "Use X vY" format. Be prescriptive.}
+
+## Architecture Patterns
+
+{How this type of system is typically structured}
+
+## Don't Hand-Roll
+
+{What NOT to build from scratch — use these established solutions instead}
+
+## Common Pitfalls
+
+{What to avoid and why — specific to this domain}
+
+## Code Examples
+
+{Key patterns and references relevant to this phase}
+
+## Confidence
+
+{Low/medium/high per section. Note what was verified vs assumed.}
+
+---
+## RESEARCH COMPLETE
+
+Phase: {phase_number} — {phase_name}
+Date: {date}
+\`\`\`
+
+Commit (if \`commit_docs\` is true):
+\`\`\`bash
+node ${tools} commit "docs(phase-{padded_phase}): add research" --files "{phase_dir}/{padded_phase}-RESEARCH.md"
+\`\`\`
+
+**Step 6 — Present Results**
+
+Display:
+\`\`\`
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ GSD ► RESEARCH COMPLETE ✓
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Phase {phase_number}: {phase_name}
+
+Key Findings:
+- Stack: {main technologies}
+- Main pitfall: {top concern}
+
+File: {phase_dir}/{padded_phase}-RESEARCH.md
+
+───────────────────────────────────────────────────────────────
+
+## ▶ Next Up
+
+/gsd-plan-phase {phase_number}
+
+<sub>/clear first → fresh context window</sub>
+
+───────────────────────────────────────────────────────────────
+\`\`\`
+
+</process>
+`;
+  }
+
+  return null;
+}
+
 function copyFlattenedCommands(srcDir, destDir, prefix, pathPrefix, runtime) {
   if (!fs.existsSync(srcDir)) {
     return;
@@ -752,6 +1388,15 @@ function copyFlattenedCommands(srcDir, destDir, prefix, pathPrefix, runtime) {
       const destName = `${prefix}-${baseName}.md`;
       const destPath = path.join(destDir, destName);
 
+      // For Cline: check if this command has a native override (self-contained, no Task())
+      if (runtime === 'cline') {
+        const overrideContent = getClineCommandOverride(`${prefix}-${baseName}`, pathPrefix);
+        if (overrideContent) {
+          fs.writeFileSync(destPath, overrideContent);
+          continue;
+        }
+      }
+
       let content = fs.readFileSync(srcPath, 'utf8');
       const globalClaudeRegex = /~\/\.claude\//g;
       const localClaudeRegex = /\.\/\.claude\//g;
@@ -760,7 +1405,11 @@ function copyFlattenedCommands(srcDir, destDir, prefix, pathPrefix, runtime) {
       content = content.replace(localClaudeRegex, `./${getDirName(runtime)}/`);
       content = content.replace(opencodeDirRegex, pathPrefix);
       content = processAttribution(content, getCommitAttribution(runtime));
-      content = convertClaudeToOpencodeFrontmatter(content);
+      if (runtime === 'cline') {
+        content = convertClaudeToClineFrontmatter(content);
+      } else {
+        content = convertClaudeToOpencodeFrontmatter(content);
+      }
 
       fs.writeFileSync(destPath, content);
     }
@@ -829,6 +1478,226 @@ function copyCommandsAsCodexSkills(srcDir, skillsDir, prefix, pathPrefix, runtim
 }
 
 /**
+ * Patch ALL workflow logic files for Cline: replace Task() code blocks with inline
+ * execution instructions. Cline has no Task() tool — the main agent executes all
+ * work sequentially and inline.
+ *
+ * Scans line-by-line to reliably detect multi-line Task() calls inside code fences.
+ * Only modifies files that contain Task(; other files are returned unchanged.
+ *
+ * @param {string} content - Workflow file content (after path prefix and /gsd: replacements)
+ * @returns {string} - Patched content safe for Cline execution
+ */
+function patchClineWorkflowTaskCalls(content) {
+  // Fast bail-out: skip files with no Task() calls
+  if (!content.includes('Task(')) {
+    return content;
+  }
+
+  const preamble = `<cline_mode>
+CLINE EXECUTION: No Task() tool available. For every Task() call in this workflow:
+- Read the listed files yourself using read_file
+- Execute the described work inline (research, plan, write, verify, execute code)
+- Write output files directly with write_file
+- Continue to the next step when done
+Do NOT attempt to run Task() as a bash command or spawn sub-agents.
+</cline_mode>
+`;
+
+  // Replace code blocks containing Task( with inline execution instructions.
+  // Line-by-line scan handles multi-line Task() calls reliably.
+  const lines = content.split('\n');
+  const result = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const trimmed = lines[i].trim();
+
+    // Check for opening code fence (``` with optional language tag)
+    if (trimmed.match(/^```[a-zA-Z0-9]*$/)) {
+      // Scan ahead for closing ``` and detect if block has Task(
+      let j = i + 1;
+      let hasTask = false;
+      let blockLines = [];
+      let closeIdx = -1;
+
+      while (j < lines.length) {
+        if (lines[j].trim() === '```') {
+          closeIdx = j;
+          break;
+        }
+        if (lines[j].trim().startsWith('Task(')) {
+          hasTask = true;
+        }
+        blockLines.push(lines[j]);
+        j++;
+      }
+
+      if (hasTask && closeIdx !== -1) {
+        const blockStr = blockLines.join('\n');
+        const descMatch = blockStr.match(/description="([^"]+)"/);
+        const desc = descMatch ? descMatch[1] : 'this step';
+        const subtypeMatch = blockStr.match(/subagent_type="([^"]+)"/);
+        const subtype = subtypeMatch ? subtypeMatch[1] : 'the agent';
+
+        // Detect auto-advance chains (Task() spawning the next GSD command):
+        // These cannot be replicated in Cline — tell user to run next cmd manually.
+        const isAutoAdvance =
+          (blockStr.includes('--auto') &&
+            (blockStr.includes('plan-phase') ||
+              blockStr.includes('execute-phase') ||
+              blockStr.includes('discuss-phase'))) ||
+          blockStr.includes('--no-transition');
+
+        if (isAutoAdvance) {
+          result.push(
+            `**[CLINE: Auto-advance not supported]** Cline cannot chain commands internally. Display the next command for the user to run manually (e.g., \`/gsd-plan-phase {phase}\`) and stop.`
+          );
+        } else {
+          result.push(
+            `**[CLINE: Execute "${desc}" inline]** You are the ${subtype}. Read the files listed in the \`<files_to_read>\` context above, execute the task directly, and write all output files. Do NOT run Task() as a command.`
+          );
+        }
+
+        i = closeIdx + 1;
+        continue;
+      }
+    }
+
+    result.push(lines[i]);
+    i++;
+  }
+
+  return preamble + result.join('\n');
+}
+
+/**
+ * Inject Cline sequential-mode block into map-codebase.md.
+ * The map-codebase workflow spawns 4 parallel Task() agents to write documents —
+ * Cline has no equivalent and its subagents are read-only.
+ * This patches the spawn_agents step to tell Cline to do all analysis and writing
+ * itself, sequentially, as the main agent.
+ * @param {string} content - map-codebase.md content (after path prefix replacement)
+ * @returns {string} - Patched content with Cline sequential mode injected
+ */
+function patchClineMapCodebase(content) {
+  // Replace the entire spawn_agents + collect_confirmations steps with
+  // sequential execution instructions for Cline (which has no Task() tool
+  // and whose subagents are read-only — they cannot write files).
+  const clineSteps = `<step name="spawn_agents">
+CLINE MODE: No Task() tool available. You are the main agent — do all analysis and write all 7 documents yourself sequentially. Do NOT try to spawn agents or run bash commands to invoke agents.
+
+**Round 1 — Tech Focus:**
+Explore the project: read package.json / requirements.txt / go.mod / Cargo.toml / pom.xml (whichever exists), main entry points, and key config files.
+Write these two documents now using the write_file tool:
+
+\`.planning/codebase/STACK.md\`
+- Languages and runtime version
+- Frameworks and key libraries with versions
+- Build tools, bundlers, transpilers
+- Environment configuration approach
+
+\`.planning/codebase/INTEGRATIONS.md\`
+- External APIs and services called
+- Databases and data stores
+- Auth providers (OAuth, SAML, etc.)
+- Webhooks, queues, messaging
+
+**Round 2 — Architecture Focus:**
+List directory structure, read main source files, routing layer, service layer.
+Write:
+
+\`.planning/codebase/ARCHITECTURE.md\`
+- Architectural pattern (MVC / layered / hexagonal / microservices / etc.)
+- Layer breakdown and responsibilities
+- Data flow from request to response
+- Key abstractions and entry points
+
+\`.planning/codebase/STRUCTURE.md\`
+- Full directory layout with purpose of each top-level dir
+- Where features / modules live
+- Naming conventions for files and directories
+- Where tests, configs, and scripts live
+
+**Round 3 — Quality Focus:**
+Read representative source files, test files, linting config.
+Write:
+
+\`.planning/codebase/CONVENTIONS.md\`
+- Code style rules (tabs/spaces, quotes, semicolons)
+- Naming patterns (camelCase, snake_case, etc.)
+- Common patterns used (hooks, decorators, middleware)
+- Error handling conventions
+
+\`.planning/codebase/TESTING.md\`
+- Test framework(s) in use
+- Test file location conventions
+- Mocking strategy and test helpers
+- How to run tests
+
+**Round 4 — Concerns Focus:**
+Read README, CHANGELOG, and previous documents to identify gaps and risks.
+Write:
+
+\`.planning/codebase/CONCERNS.md\`
+- Known technical debt
+- Potential security issues
+- Performance bottlenecks
+- Fragile or undocumented areas
+
+After writing all 7 documents, continue to verify_output.
+</step>
+
+<step name="collect_confirmations">
+CLINE MODE: All documents were written by main agent in spawn_agents step. Continue directly to verify_output.
+</step>`;
+
+  // Replace both spawn_agents and collect_confirmations steps entirely
+  return content.replace(
+    /<step name="spawn_agents">[\s\S]*?<\/step>(\s*\n\s*<step name="collect_confirmations">[\s\S]*?<\/step>)?/,
+    clineSteps
+  );
+}
+
+/**
+ * Convert "Run /gsd-X. Exit command." patterns in workflow logic files for Cline.
+ * Claude Code uses the Task() tool to spawn sub-agents; Cline has no equivalent.
+ * When workflow says "Run /gsd-map-codebase. Exit command.", Cline tries to run
+ * /gsd-map-codebase as a bash shell command and fails.
+ * Instead, rewrite to: "load the workflow file with read_file and execute inline".
+ * @param {string} content - Markdown workflow content (after /gsd: → /gsd- replacement)
+ * @param {string} pathPrefix - Path prefix like '.gsd/' or '~/Documents/Cline/'
+ */
+function convertClineExitCommandToInline(content, pathPrefix) {
+  // Map from /gsd-command-name → workflow file path suffix
+  const commandToWorkflow = {
+    'gsd-map-codebase': 'workflows/map-codebase.md',
+    'gsd-plan-phase': 'workflows/plan-phase.md',
+    'gsd-execute-phase': 'workflows/execute-phase.md',
+    'gsd-verify-work': 'workflows/verify-work.md',
+    'gsd-discuss-phase': 'workflows/discuss-phase.md',
+    'gsd-new-project': 'workflows/new-project.md',
+  };
+
+  // Pattern: code fence block containing `Run /gsd-COMMAND ...` followed by `Exit command.`
+  // The source format is:
+  //   ```
+  //   Run `/gsd-map-codebase` first, then return to ...
+  //   ```
+  //   Exit command.
+  // Replace with inline execution instruction using read_file.
+  return content.replace(
+    /```\nRun `\/([a-z-]+)`[^\n]*\n```\nExit command\./g,
+    (match, cmd) => {
+      const workflowRel = commandToWorkflow[cmd];
+      if (!workflowRel) return match;  // Unknown command — leave as-is
+      const workflowPath = `${pathPrefix}get-shit-done/${workflowRel}`;
+      return `Use the read_file tool to load \`${workflowPath}\` and execute it end-to-end inline, then continue from the next step.`;
+    }
+  );
+}
+
+/**
  * Recursively copy directory, replacing paths in .md files
  * Deletes existing destDir first to remove orphaned files from previous versions
  * @param {string} srcDir - Source directory
@@ -881,6 +1750,28 @@ function copyWithPathReplacement(srcDir, destDir, pathPrefix, runtime, isCommand
         }
       } else if (isCodex) {
         content = convertClaudeToCodexMarkdown(content);
+        fs.writeFileSync(destPath, content);
+      } else if (runtime === 'cline') {
+        // Replace /gsd: command prefix with /gsd- so the AI uses correct Cline command format.
+        // The workflow logic files reference /gsd:command-name throughout; without this,
+        // Cline misinterprets commands and may try to run them as bash instead of slash commands.
+        content = content.replace(/\/gsd:/g, '/gsd-');
+        // Patch "Exit command, run /gsd-X" patterns → inline execution instructions.
+        // Claude Code uses Task() to spawn sub-agents; Cline has no equivalent.
+        // When Cline sees "Run /gsd-map-codebase. Exit command." it tries to execute
+        // /gsd-map-codebase as a bash command and fails. Instead, tell it to load the
+        // workflow file directly with read_file and execute it inline.
+        content = convertClineExitCommandToInline(content, pathPrefix);
+        // map-codebase.md: inject sequential-mode block to replace parallel Task() agents.
+        // Cline subagents are read-only; the main agent must write all 7 docs sequentially.
+        if (entry.name === 'map-codebase.md') {
+          content = patchClineMapCodebase(content);
+        }
+        // All workflow files: replace Task() code blocks with inline execution instructions.
+        // Cline has no Task() tool — if it sees Task(...) in a code block it tries to run
+        // it as bash. This replaces every such block with an inline execution note so Cline
+        // executes the work itself without spawning agents.
+        content = patchClineWorkflowTaskCalls(content);
         fs.writeFileSync(destPath, content);
       } else {
         fs.writeFileSync(destPath, content);
@@ -975,6 +1866,7 @@ function cleanupOrphanedHooks(settings) {
 function uninstall(isGlobal, runtime = 'claude') {
   const isOpencode = runtime === 'opencode';
   const isCodex = runtime === 'codex';
+  const isCline = runtime === 'cline';
   const dirName = getDirName(runtime);
 
   // Get the target directory based on runtime and install type
@@ -990,6 +1882,7 @@ function uninstall(isGlobal, runtime = 'claude') {
   if (runtime === 'opencode') runtimeLabel = 'OpenCode';
   if (runtime === 'gemini') runtimeLabel = 'Gemini';
   if (runtime === 'codex') runtimeLabel = 'Codex';
+  if (runtime === 'cline') runtimeLabel = 'Cline';
 
   console.log(`  Uninstalling GSD from ${cyan}${runtimeLabel}${reset} at ${cyan}${locationLabel}${reset}\n`);
 
@@ -1015,6 +1908,35 @@ function uninstall(isGlobal, runtime = 'claude') {
         }
       }
       console.log(`  ${green}✓${reset} Removed GSD commands from command/`);
+    }
+  } else if (isCline) {
+    // Cline: remove Workflows/gsd-*.md (global) or workflows/gsd-*.md (local)
+    for (const wDir of ['Workflows', 'workflows']) {
+      const workflowsDir = path.join(targetDir, wDir);
+      if (fs.existsSync(workflowsDir)) {
+        const files = fs.readdirSync(workflowsDir);
+        let wCount = 0;
+        for (const file of files) {
+          if (file.startsWith('gsd-') && file.endsWith('.md')) {
+            fs.unlinkSync(path.join(workflowsDir, file));
+            wCount++;
+          }
+        }
+        if (wCount > 0) {
+          removedCount++;
+          console.log(`  ${green}✓${reset} Removed GSD workflows from ${wDir}/`);
+        }
+      }
+    }
+    // For local uninstalls: remove .gsd/ directory (get-shit-done content lives here,
+    // outside .clinerules/ to prevent Cline from auto-loading it as persistent rules)
+    if (!isGlobal) {
+      const gsdContentDir = path.join(process.cwd(), '.gsd');
+      if (fs.existsSync(gsdContentDir)) {
+        fs.rmSync(gsdContentDir, { recursive: true });
+        removedCount++;
+        console.log(`  ${green}✓${reset} Removed .gsd/`);
+      }
     }
   } else if (isCodex) {
     // Codex: remove skills/gsd-*/SKILL.md skill directories
@@ -1436,10 +2358,12 @@ function generateManifest(dir, baseDir) {
 /**
  * Write file manifest after installation for future modification detection
  */
-function writeManifest(configDir, runtime = 'claude') {
+function writeManifest(configDir, runtime = 'claude', contentBaseDir = null) {
+  if (!contentBaseDir) contentBaseDir = configDir;
   const isOpencode = runtime === 'opencode';
   const isCodex = runtime === 'codex';
-  const gsdDir = path.join(configDir, 'get-shit-done');
+  const isCline = runtime === 'cline';
+  const gsdDir = path.join(contentBaseDir, 'get-shit-done');
   const commandsDir = path.join(configDir, 'commands', 'gsd');
   const opencodeCommandDir = path.join(configDir, 'command');
   const codexSkillsDir = path.join(configDir, 'skills');
@@ -1450,7 +2374,7 @@ function writeManifest(configDir, runtime = 'claude') {
   for (const [rel, hash] of Object.entries(gsdHashes)) {
     manifest.files['get-shit-done/' + rel] = hash;
   }
-  if (!isOpencode && !isCodex && fs.existsSync(commandsDir)) {
+  if (!isOpencode && !isCodex && !isCline && fs.existsSync(commandsDir)) {
     const cmdHashes = generateManifest(commandsDir);
     for (const [rel, hash] of Object.entries(cmdHashes)) {
       manifest.files['commands/gsd/' + rel] = hash;
@@ -1472,7 +2396,20 @@ function writeManifest(configDir, runtime = 'claude') {
       }
     }
   }
-  if (fs.existsSync(agentsDir)) {
+  if (isCline) {
+    // Cline workflows go to Workflows/ (global) or workflows/ (local)
+    // Detect which one was used by checking which exists
+    const wDirName = fs.existsSync(path.join(configDir, 'Workflows')) ? 'Workflows' : 'workflows';
+    const wPath = path.join(configDir, wDirName);
+    if (fs.existsSync(wPath)) {
+      for (const file of fs.readdirSync(wPath)) {
+        if (file.startsWith('gsd-') && file.endsWith('.md')) {
+          manifest.files[`${wDirName}/` + file] = fileHash(path.join(wPath, file));
+        }
+      }
+    }
+  }
+  if (!isCline && fs.existsSync(agentsDir)) {
     for (const file of fs.readdirSync(agentsDir)) {
       if (file.startsWith('gsd-') && file.endsWith('.md')) {
         manifest.files['agents/' + file] = fileHash(path.join(agentsDir, file));
@@ -1480,7 +2417,9 @@ function writeManifest(configDir, runtime = 'claude') {
     }
   }
 
-  fs.writeFileSync(path.join(configDir, MANIFEST_NAME), JSON.stringify(manifest, null, 2));
+  // Write manifest alongside content (contentBaseDir for Cline local, configDir otherwise)
+  fs.mkdirSync(contentBaseDir, { recursive: true });
+  fs.writeFileSync(path.join(contentBaseDir, MANIFEST_NAME), JSON.stringify(manifest, null, 2));
   return manifest;
 }
 
@@ -1537,7 +2476,7 @@ function reportLocalPatches(configDir, runtime = 'claude') {
   try { meta = JSON.parse(fs.readFileSync(metaPath, 'utf8')); } catch { return []; }
 
   if (meta.files && meta.files.length > 0) {
-    const reapplyCommand = runtime === 'opencode'
+    const reapplyCommand = runtime === 'opencode' || runtime === 'cline'
       ? '/gsd-reapply-patches'
       : runtime === 'codex'
         ? '$gsd-reapply-patches'
@@ -1560,6 +2499,7 @@ function install(isGlobal, runtime = 'claude') {
   const isOpencode = runtime === 'opencode';
   const isGemini = runtime === 'gemini';
   const isCodex = runtime === 'codex';
+  const isCline = runtime === 'cline';
   const dirName = getDirName(runtime);
   const src = path.join(__dirname, '..');
 
@@ -1572,17 +2512,27 @@ function install(isGlobal, runtime = 'claude') {
     ? targetDir.replace(os.homedir(), '~')
     : targetDir.replace(process.cwd(), '.');
 
+  // For Cline local: content (get-shit-done/) goes to .gsd/ at project root,
+  // outside .clinerules/, to prevent Cline from auto-loading all GSD workflow
+  // files as persistent rules context (causes 240K+ token overflow on every chat).
+  const contentBaseDir = (isCline && !isGlobal)
+    ? path.join(process.cwd(), '.gsd')
+    : targetDir;
+
   // Path prefix for file references in markdown content
   // For global installs: use full path
-  // For local installs: use relative
+  // For local installs: use relative (.gsd/ for Cline to match contentBaseDir)
   const pathPrefix = isGlobal
     ? `${targetDir.replace(/\\/g, '/')}/`
-    : `./${dirName}/`;
+    : isCline
+      ? '.gsd/'
+      : `./${dirName}/`;
 
   let runtimeLabel = 'Claude Code';
   if (isOpencode) runtimeLabel = 'OpenCode';
   if (isGemini) runtimeLabel = 'Gemini';
   if (isCodex) runtimeLabel = 'Codex';
+  if (isCline) runtimeLabel = 'Cline';
 
   console.log(`  Installing for ${cyan}${runtimeLabel}${reset} to ${cyan}${locationLabel}${reset}\n`);
 
@@ -1590,17 +2540,32 @@ function install(isGlobal, runtime = 'claude') {
   const failures = [];
 
   // Save any locally modified GSD files before they get wiped
-  saveLocalPatches(targetDir);
+  saveLocalPatches(contentBaseDir);
 
   // Clean up orphaned files from previous versions
   cleanupOrphanedFiles(targetDir);
 
-  // OpenCode uses command/ (flat), Codex uses skills/, Claude/Gemini use commands/gsd/
+  // Cline local: migrate get-shit-done/ from .clinerules/ → .gsd/ (one-time migration)
+  // Previous versions put it inside .clinerules/, causing Cline to auto-load all files as rules.
+  if (isCline && !isGlobal) {
+    const oldGsdDir = path.join(targetDir, 'get-shit-done');
+    if (fs.existsSync(oldGsdDir)) {
+      fs.rmSync(oldGsdDir, { recursive: true });
+      console.log(`  ${green}✓${reset} Migrated get-shit-done/ from .clinerules/ → .gsd/`);
+    }
+    // Remove old manifest from .clinerules/ (now lives in .gsd/)
+    const oldManifest = path.join(targetDir, MANIFEST_NAME);
+    if (fs.existsSync(oldManifest)) {
+      fs.unlinkSync(oldManifest);
+    }
+  }
+
+  // OpenCode uses command/ (flat), Codex uses skills/, Cline uses Workflows/, Claude/Gemini use commands/gsd/
   if (isOpencode) {
     // OpenCode: flat structure in command/ directory
     const commandDir = path.join(targetDir, 'command');
     fs.mkdirSync(commandDir, { recursive: true });
-    
+
     // Copy commands/gsd/*.md as command/gsd-*.md (flatten structure)
     const gsdSrc = path.join(src, 'commands', 'gsd');
     copyFlattenedCommands(gsdSrc, commandDir, 'gsd', pathPrefix, runtime);
@@ -1609,6 +2574,22 @@ function install(isGlobal, runtime = 'claude') {
       console.log(`  ${green}✓${reset} Installed ${count} commands to command/`);
     } else {
       failures.push('command/gsd-*');
+    }
+  } else if (isCline) {
+    // Cline: flat structure in Workflows/ (global) or workflows/ (local)
+    const workflowsDir = isGlobal
+      ? path.join(targetDir, 'Workflows')
+      : path.join(targetDir, 'workflows');
+    fs.mkdirSync(workflowsDir, { recursive: true });
+
+    const gsdSrc = path.join(src, 'commands', 'gsd');
+    copyFlattenedCommands(gsdSrc, workflowsDir, 'gsd', pathPrefix, runtime);
+    const wDirLabel = isGlobal ? 'Workflows' : 'workflows';
+    if (verifyInstalled(workflowsDir, `${wDirLabel}/gsd-*`)) {
+      const count = fs.readdirSync(workflowsDir).filter(f => f.startsWith('gsd-')).length;
+      console.log(`  ${green}✓${reset} Installed ${count} workflows to ${wDirLabel}/`);
+    } else {
+      failures.push(`${wDirLabel}/gsd-*`);
     }
   } else if (isCodex) {
     const skillsDir = path.join(targetDir, 'skills');
@@ -1637,7 +2618,7 @@ function install(isGlobal, runtime = 'claude') {
 
   // Copy get-shit-done skill with path replacement
   const skillSrc = path.join(src, 'get-shit-done');
-  const skillDest = path.join(targetDir, 'get-shit-done');
+  const skillDest = path.join(contentBaseDir, 'get-shit-done');
   copyWithPathReplacement(skillSrc, skillDest, pathPrefix, runtime);
   if (verifyInstalled(skillDest, 'get-shit-done')) {
     console.log(`  ${green}✓${reset} Installed get-shit-done`);
@@ -1645,9 +2626,9 @@ function install(isGlobal, runtime = 'claude') {
     failures.push('get-shit-done');
   }
 
-  // Copy agents to agents directory
+  // Copy agents to agents directory (Cline has no equivalent agent system — skip)
   const agentsSrc = path.join(src, 'agents');
-  if (fs.existsSync(agentsSrc)) {
+  if (!isCline && fs.existsSync(agentsSrc)) {
     const agentsDest = path.join(targetDir, 'agents');
     fs.mkdirSync(agentsDest, { recursive: true });
 
@@ -1689,7 +2670,7 @@ function install(isGlobal, runtime = 'claude') {
 
   // Copy CHANGELOG.md
   const changelogSrc = path.join(src, 'CHANGELOG.md');
-  const changelogDest = path.join(targetDir, 'get-shit-done', 'CHANGELOG.md');
+  const changelogDest = path.join(contentBaseDir, 'get-shit-done', 'CHANGELOG.md');
   if (fs.existsSync(changelogSrc)) {
     fs.copyFileSync(changelogSrc, changelogDest);
     if (verifyFileInstalled(changelogDest, 'CHANGELOG.md')) {
@@ -1700,7 +2681,7 @@ function install(isGlobal, runtime = 'claude') {
   }
 
   // Write VERSION file
-  const versionDest = path.join(targetDir, 'get-shit-done', 'VERSION');
+  const versionDest = path.join(contentBaseDir, 'get-shit-done', 'VERSION');
   fs.writeFileSync(versionDest, pkg.version);
   if (verifyFileInstalled(versionDest, 'VERSION')) {
     console.log(`  ${green}✓${reset} Wrote VERSION (${pkg.version})`);
@@ -1708,7 +2689,7 @@ function install(isGlobal, runtime = 'claude') {
     failures.push('VERSION');
   }
 
-  if (!isCodex) {
+  if (!isCodex && !isCline) {
     // Write package.json to force CommonJS mode for GSD scripts
     // Prevents "require is not defined" errors when project has "type": "module"
     // Node.js walks up looking for package.json - this stops inheritance from project
@@ -1752,13 +2733,13 @@ function install(isGlobal, runtime = 'claude') {
   }
 
   // Write file manifest for future modification detection
-  writeManifest(targetDir, runtime);
+  writeManifest(targetDir, runtime, contentBaseDir);
   console.log(`  ${green}✓${reset} Wrote file manifest (${MANIFEST_NAME})`);
 
   // Report any backed-up local patches
-  reportLocalPatches(targetDir, runtime);
+  reportLocalPatches(contentBaseDir, runtime);
 
-  if (isCodex) {
+  if (isCodex || isCline) {
     return { settingsPath: null, settings: null, statuslineCommand: null, runtime };
   }
 
@@ -1843,8 +2824,9 @@ function install(isGlobal, runtime = 'claude') {
 function finishInstall(settingsPath, settings, statuslineCommand, shouldInstallStatusline, runtime = 'claude', isGlobal = true) {
   const isOpencode = runtime === 'opencode';
   const isCodex = runtime === 'codex';
+  const isCline = runtime === 'cline';
 
-  if (shouldInstallStatusline && !isOpencode && !isCodex) {
+  if (shouldInstallStatusline && !isOpencode && !isCodex && !isCline) {
     settings.statusLine = {
       type: 'command',
       command: statuslineCommand
@@ -1853,7 +2835,7 @@ function finishInstall(settingsPath, settings, statuslineCommand, shouldInstallS
   }
 
   // Write settings when runtime supports settings.json
-  if (!isCodex) {
+  if (!isCodex && !isCline) {
     writeSettings(settingsPath, settings);
   }
 
@@ -1866,10 +2848,12 @@ function finishInstall(settingsPath, settings, statuslineCommand, shouldInstallS
   if (runtime === 'opencode') program = 'OpenCode';
   if (runtime === 'gemini') program = 'Gemini';
   if (runtime === 'codex') program = 'Codex';
+  if (runtime === 'cline') program = 'Cline';
 
   let command = '/gsd:new-project';
   if (runtime === 'opencode') command = '/gsd-new-project';
   if (runtime === 'codex') command = '$gsd-new-project';
+  if (runtime === 'cline') command = '/gsd-new-project';
   console.log(`
   ${green}Done!${reset} Open a blank directory in ${program} and run ${cyan}${command}${reset}.
 
@@ -1951,15 +2935,18 @@ function promptRuntime(callback) {
   ${cyan}2${reset}) OpenCode    ${dim}(~/.config/opencode)${reset} - open source, free models
   ${cyan}3${reset}) Gemini      ${dim}(~/.gemini)${reset}
   ${cyan}4${reset}) Codex       ${dim}(~/.codex)${reset}
-  ${cyan}5${reset}) All
+  ${cyan}5${reset}) Cline       ${dim}(~/Documents/Cline)${reset}
+  ${cyan}6${reset}) All
 `);
 
   rl.question(`  Choice ${dim}[1]${reset}: `, (answer) => {
     answered = true;
     rl.close();
     const choice = answer.trim() || '1';
-    if (choice === '5') {
-      callback(['claude', 'opencode', 'gemini', 'codex']);
+    if (choice === '6') {
+      callback(['claude', 'opencode', 'gemini', 'codex', 'cline']);
+    } else if (choice === '5') {
+      callback(['cline']);
     } else if (choice === '4') {
       callback(['codex']);
     } else if (choice === '3') {
@@ -2028,7 +3015,7 @@ function installAllRuntimes(runtimes, isGlobal, isInteractive) {
     results.push(result);
   }
 
-  const statuslineRuntimes = ['claude', 'gemini'];
+  const statuslineRuntimes = ['claude', 'gemini']; // Cline/Codex/OpenCode have no statusline
   const primaryStatuslineResult = results.find(r => statuslineRuntimes.includes(r.runtime));
 
   const finalize = (shouldInstallStatusline) => {

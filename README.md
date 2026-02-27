@@ -2,7 +2,7 @@
 
 # GET SHIT DONE
 
-**A light-weight and powerful meta-prompting, context engineering and spec-driven development system for Claude Code, OpenCode, Gemini CLI, and Codex.**
+**A light-weight and powerful meta-prompting, context engineering and spec-driven development system for Claude Code, OpenCode, Gemini CLI, Codex, and Cline.**
 
 **Solves context rot — the quality degradation that happens as Claude fills its context window.**
 
@@ -79,16 +79,19 @@ npx get-shit-done-cc@latest
 ```
 
 The installer prompts you to choose:
-1. **Runtime** — Claude Code, OpenCode, Gemini, Codex, or all
+1. **Runtime** — Claude Code, OpenCode, Gemini, Codex, Cline, or all
 2. **Location** — Global (all projects) or local (current project only)
 
 Verify with:
 - Claude Code / Gemini: `/gsd:help`
-- OpenCode: `/gsd-help`
+- OpenCode / Cline: `/gsd-help`
 - Codex: `$gsd-help`
 
 > [!NOTE]
 > Codex installation uses skills (`skills/gsd-*/SKILL.md`) rather than custom prompts.
+
+> [!NOTE]
+> Cline installation places workflows in `~/Documents/Cline/Workflows/` (global) or `.clinerules/workflows/` (local). For local installs, reference docs go to `.gsd/get-shit-done/` (outside `.clinerules/`) to avoid Cline auto-loading them as persistent rules. Invoke commands as `/gsd-new-project`, `/gsd-help`, etc.
 
 ### Staying Updated
 
@@ -116,12 +119,16 @@ npx get-shit-done-cc --gemini --global   # Install to ~/.gemini/
 npx get-shit-done-cc --codex --global    # Install to ~/.codex/
 npx get-shit-done-cc --codex --local     # Install to ./.codex/
 
+# Cline
+npx get-shit-done-cc --cline --global    # Install to ~/Documents/Cline/
+npx get-shit-done-cc --cline --local     # Install to ./.clinerules/
+
 # All runtimes
 npx get-shit-done-cc --all --global      # Install to all directories
 ```
 
 Use `--global` (`-g`) or `--local` (`-l`) to skip the location prompt.
-Use `--claude`, `--opencode`, `--gemini`, `--codex`, or `--all` to skip the runtime prompt.
+Use `--claude`, `--opencode`, `--gemini`, `--codex`, `--cline`, or `--all` to skip the runtime prompt.
 
 </details>
 
@@ -655,11 +662,13 @@ To remove GSD completely:
 npx get-shit-done-cc --claude --global --uninstall
 npx get-shit-done-cc --opencode --global --uninstall
 npx get-shit-done-cc --codex --global --uninstall
+npx get-shit-done-cc --cline --global --uninstall
 
 # Local installs (current project)
 npx get-shit-done-cc --claude --local --uninstall
 npx get-shit-done-cc --opencode --local --uninstall
 npx get-shit-done-cc --codex --local --uninstall
+npx get-shit-done-cc --cline --local --uninstall
 ```
 
 This removes all GSD commands, agents, hooks, and settings while preserving your other configurations.
